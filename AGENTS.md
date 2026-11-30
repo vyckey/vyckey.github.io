@@ -104,9 +104,10 @@ All routes are defined in `src/router/Router.tsx` with `createBrowserRouter`.
 `src/pages/ToolsLayout.tsx`:
 
 - Uses antd `Layout` (Header/Content/Footer) plus a horizontal `Menu`.
-- The menu is generated from `src/config/tools.tsx` (`menuTools`); each key **must match the last segment of the route path** (for example, `timestamp`).
-- The selected key is derived from the last segment of `useLocation().pathname`; on the `/tools` index nothing is selected.
-- Menu clicks navigate to `/tools/<key>`; tool content is rendered through `<Outlet />`.
+- The menu is two-level: the first level is a tool category (key `category:<category>`, label from `tool.categories.<category>`), and its dropdown children are the tools in that category (key = `tool.key`). Categories use `TOOL_CATEGORY_ICONS`; tools use their registry icon.
+- Tool leaves are generated from `src/config/tools.tsx` (`menuGroups` / `groupTools`); each leaf key **must match the route segment** (for example, `timestamp`). Tools with `inMenu: false` are excluded from the menu but remain on the index.
+- The selected key is resolved by matching `tool.path` against `useLocation().pathname` (trailing slashes ignored); on the `/tools` index nothing is selected. Only tool leaves navigate to `/tools/<key>`; category entries just open their dropdown.
+- Tool content is rendered through `<Outlet />`.
 - The header's "全部工具" button links to `/tools`, the searchable tool index (`pages/ToolsIndex.tsx`).
 - `src/config/tools.tsx` is the single source of truth for labels, icons, categories, descriptions and search keywords; the menu and the index are both derived from it.
 

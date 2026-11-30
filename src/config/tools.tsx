@@ -7,6 +7,7 @@ import {
   CalendarOutlined,
   ClockCircleOutlined,
   CodeOutlined,
+  DatabaseOutlined,
   DiffOutlined,
   FieldTimeOutlined,
   FileMarkdownOutlined,
@@ -24,6 +25,7 @@ import {
   SafetyCertificateOutlined,
   ScheduleOutlined,
   SwapOutlined,
+  ThunderboltOutlined,
 } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 
@@ -92,6 +94,18 @@ export const TOOL_CATEGORIES: ToolCategory[] = [
   'design',
   'reference',
 ];
+
+/** Icons used by the category-level menu entries. */
+export const TOOL_CATEGORY_ICONS: Record<ToolCategory, React.ReactNode> = {
+  time: <FieldTimeOutlined />,
+  text: <AlignLeftOutlined />,
+  code: <CodeOutlined />,
+  data: <DatabaseOutlined />,
+  network: <GlobalOutlined />,
+  generator: <ThunderboltOutlined />,
+  design: <BgColorsOutlined />,
+  reference: <BookOutlined />,
+};
 
 export const tools: ToolMeta[] = [
   {
@@ -460,15 +474,22 @@ export function useTools() {
       categoryLabel: categories[tool.category],
     }));
 
+    const menuTools = localized.filter(tool => tool.inMenu !== false);
+
+    const groupTools = (items: LocalizedToolMeta[] = localized) =>
+      TOOL_CATEGORIES.map(category => ({
+        category,
+        categoryLabel: categories[category],
+        icon: TOOL_CATEGORY_ICONS[category],
+        items: items.filter(tool => tool.category === category),
+      })).filter(group => group.items.length > 0);
+
     return {
       tools: localized,
-      menuTools: localized.filter(tool => tool.inMenu !== false),
-      groupTools: (items: LocalizedToolMeta[] = localized) =>
-        TOOL_CATEGORIES.map(category => ({
-          category,
-          categoryLabel: categories[category],
-          items: items.filter(tool => tool.category === category),
-        })).filter(group => group.items.length > 0),
+      menuTools,
+      /** Menu-only groups: hidden tools such as `/tools/password` are excluded. */
+      menuGroups: groupTools(menuTools),
+      groupTools,
     };
     // `t` is recreated when the language changes.
   }, [t, i18n.language]);

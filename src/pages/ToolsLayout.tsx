@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { AppstoreOutlined } from '@ant-design/icons';
 import { Button, Layout, Menu, MenuProps, theme } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -16,43 +16,42 @@ const ToolsLayout: React.FC = () => {
   } = theme.useToken();
 
   const { t } = useTranslation();
-  const { menuTools } = useTools();
+  const { tools, menuGroups } = useTools();
   const navigate = useNavigate();
   const location = useLocation();
   const isIndex =
     location.pathname === '/tools' || location.pathname === '/tools/';
 
-  const topItems = useMemo<MenuItem[]>(
+  // First level: tool categories. Second level: the tools inside each category.
+  const menuItems = useMemo<MenuItem[]>(
     () =>
-      menuTools.map(tool => ({
-        key: tool.key,
-        label: tool.label,
-        icon: tool.icon,
+      menuGroups.map(group => ({
+        key: `category:${group.category}`,
+        label: group.categoryLabel,
+        icon: group.icon,
+        children: group.items.map(tool => ({
+          key: tool.key,
+          label: tool.label,
+          icon: tool.icon,
+        })),
       })),
-    [menuTools]
+    [menuGroups]
   );
 
-  // get tab key from url path
-  const getCurrentTabKey = useCallback(() => {
-    if (location.pathname === '/tools' || location.pathname === '/tools/') {
-      return '';
+  // Select the leaf tool by its registered path, so trailing slashes and
+  // future query strings do not break the highlight.
+  const selectedKey = useMemo(() => {
+    const pathname = location.pathname.replace(/\/+$/, '');
+    return tools.find(tool => tool.path === pathname)?.key ?? '';
+  }, [location.pathname, tools]);
+
+  const onClickMenu: MenuProps['onClick'] = ({ key }) => {
+    // Category entries only expand their dropdown; only tool leaves navigate.
+    if (key.startsWith('category:')) {
+      return;
     }
 
-    const pathParts = location.pathname.split('/');
-    const lastPart = pathParts[pathParts.length - 1];
-    // check if lastPart is in topItems
-    const validKeys: string[] = menuTools.map(tool => tool.key);
-    return validKeys.includes(lastPart) ? lastPart : '';
-  }, [location]);
-
-  const [selectedKey, setSelectedKey] = useState<string>(getCurrentTabKey());
-
-  useEffect(() => {
-    setSelectedKey(getCurrentTabKey());
-  }, [location, getCurrentTabKey]);
-
-  const onClickMenu: MenuProps['onClick'] = e => {
-    navigate(`/tools/${e.key}`);
+    navigate(`/tools/${key}`);
   };
 
   return (
@@ -76,7 +75,7 @@ const ToolsLayout: React.FC = () => {
           mode="horizontal"
           selectedKeys={selectedKey ? [selectedKey] : []}
           style={{ flex: 1, minWidth: 0, borderBottom: 'none' }}
-          items={topItems}
+          items={menuItems}
           onClick={onClickMenu}
         />
         <LanguageSwitcher style={{ flexShrink: 0, marginRight: 8 }} />

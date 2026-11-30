@@ -59,7 +59,7 @@ The Vite config is in `vite.config.ts`. The dev server runs on port 3000, produc
 
 ## Layout and State
 
-`ToolsLayout` renders an antd `Layout` with a horizontal menu and an `<Outlet />`. The menu is generated from the tool registry in `src/config/tools.tsx`; menu keys must match the final segment of each route path. The registry also drives the `/tools` index cards and search. All tools manage their own local state with React hooks; there is no global store or server API.
+`ToolsLayout` renders an antd `Layout` with a two-level horizontal menu and an `<Outlet />`. The first level is a tool category; its dropdown lists the tools registered under that category. The menu is generated from the tool registry in `src/config/tools.tsx`; tool leaf keys must match the final segment of each route path, and tools with `inMenu: false` are hidden from the menu. The registry also drives the `/tools` index cards and search. All tools manage their own local state with React hooks; there is no global store or server API.
 
 ## Shared Modules
 

@@ -26,6 +26,12 @@ const FIELD_LIMITS: Record<
   dayOfWeek: { min: 0, max: 7, labelKey: 'cron.fields.dayOfWeek' },
 };
 
+interface TimeDescription {
+  text: string;
+  /** Interval-style descriptions such as "every 5 minutes". */
+  interval: boolean;
+}
+
 export class CronExpressionParser {
   /**
    * Parse and validate a standard 5-field cron expression.
@@ -146,74 +152,340 @@ export class CronExpressionParser {
 
   private static describeCron(fields: CronFields, t: TFunction): string {
     const { minute, hour, dayOfMonth, month, dayOfWeek } = fields;
+    const time = this.describeTime(minute, hour, t);
+    const day = this.describeDay(dayOfMonth, dayOfWeek, t);
+    const monthText = this.describeMonth(month, t);
+    const unrestricted =
+      dayOfMonth === '*' && dayOfWeek === '*' && month === '*';
 
-    let minuteText: string;
-    if (minute === '*') {
-      minuteText = t('cron.describe.everyMinute');
-    } else if (minute.includes('/')) {
-      const [, interval] = minute.split('/');
-      minuteText = t('cron.describe.everyNMinutes', { count: interval });
-    } else {
-      minuteText = t('cron.describe.atMinute', { minute });
+    if (time.interval && unrestricted) {
+      return time.text;
     }
 
-    let hourText: string;
-    if (hour === '*') {
-      hourText = t('cron.describe.everyHour');
-    } else if (hour.includes('/')) {
-      const [, interval] = hour.split('/');
-      hourText = t('cron.describe.everyNHours', { count: interval });
-    } else {
-      hourText = t('cron.describe.atHour', { hour });
-    }
-
-    let dayText: string;
-    if (dayOfMonth !== '*' && dayOfWeek !== '*') {
-      dayText = t('cron.describe.andWeekday', {
-        day: dayOfMonth,
-        weekday: this.getDayOfWeekName(dayOfWeek, t),
-      });
-    } else if (dayOfMonth !== '*') {
-      dayText = t('cron.describe.dayOfMonth', { day: dayOfMonth });
-    } else if (dayOfWeek !== '*') {
-      dayText = this.getDayOfWeekName(dayOfWeek, t);
-    } else {
-      dayText = t('cron.describe.everyDay');
-    }
-
-    const monthText = month !== '*' ? t('cron.describe.month', { month }) : '';
-
-    return t('cron.describe.template', {
-      minute: minuteText,
-      hour: hourText,
-      day: dayText,
-      month: monthText,
-    });
+    return t(
+      time.interval
+        ? 'cron.describe.intervalTemplate'
+        : 'cron.describe.template',
+      { day, month: monthText, time: time.text }
+    );
   }
 
-  private static getDayOfWeekName(dayOfWeek: string, t: TFunction): string {
-    if (dayOfWeek === '*') {
+  private static describeTime(
+    minute: string,
+    hour: string,
+    t: TFunction
+  ): TimeDescription {
+    if (minute === '*' && hour === '*') {
+      return { text: t('cron.describe.everyMinute'), interval: true };
+    }
+
+    if (minute === '0' && hour === '*') {
+      return { text: t('cron.describe.everyHour'), interval: true };
+    }
+
+    if (this.isStep(minute) && hour === '*') {
+      return {
+        text: t('cron.describe.everyNMinutes', { count: minute.split('/')[1] }),
+        interval: true,
+      };
+    }
+
+    if (this.isSingle(minute) && hour === '*') {
+      return {
+        text: t('cron.describe.everyHourAtMinute', { minute }),
+        interval: true,
+      };
+    }
+
+    if (minute === '*' && this.isStep(hour)) {
+      return {
+        text: t('cron.describe.everyMinuteInNHours', {
+          count: hour.split('/')[1],
+        }),
+        interval: true,
+      };
+    }
+
+    if (minute === '*' && this.isSingle(hour)) {
+      return {
+        text: t('cron.describe.everyMinuteInHour', { hour }),
+        interval: true,
+      };
+    }
+
+    if (this.isSingle(minute) && this.isStep(hour)) {
+      return {
+        text: t('cron.describe.everyNHoursAtMinute', {
+          count: hour.split('/')[1],
+          minute,
+        }),
+        interval: true,
+      };
+    }
+
+    if (this.isStep(minute) && this.isSingle(hour)) {
+      return {
+        text: t('cron.describe.everyNMinutesInHour', {
+          count: minute.split('/')[1],
+          hour,
+        }),
+        interval: true,
+      };
+    }
+
+    if (this.isStep(minute) && this.isListOrRange(hour)) {
+      return {
+        text: t('cron.describe.everyNMinutesInHours', {
+          count: minute.split('/')[1],
+          hours: this.formatNumberList(hour, t),
+        }),
+        interval: true,
+      };
+    }
+
+    if (this.isSingle(minute) && this.isSingle(hour)) {
+      return {
+        text: `${this.pad(hour)}:${this.pad(minute)}`,
+        interval: false,
+      };
+    }
+
+    if (minute === '0' && this.isListOrRange(hour)) {
+      return {
+        text: t('cron.describe.atHours', {
+          hours: this.formatNumberList(hour, t),
+        }),
+        interval: false,
+      };
+    }
+
+    if (this.isListOrRange(minute) && this.isListOrRange(hour)) {
+      return {
+        text: t('cron.describe.atHoursMinute', {
+          hours: this.formatNumberList(hour, t),
+          minute: this.formatNumberList(minute, t),
+        }),
+        interval: false,
+      };
+    }
+
+    if (this.isSingle(minute) && this.isListOrRange(hour)) {
+      return {
+        text: t('cron.describe.atHoursMinute', {
+          hours: this.formatNumberList(hour, t),
+          minute,
+        }),
+        interval: false,
+      };
+    }
+
+    if (this.isListOrRange(minute) && this.isSingle(hour)) {
+      return {
+        text: t('cron.describe.atHoursMinute', {
+          hours: hour,
+          minute: this.formatNumberList(minute, t),
+        }),
+        interval: false,
+      };
+    }
+
+    if (minute === '*' && this.isListOrRange(hour)) {
+      return {
+        text: t('cron.describe.everyMinuteInHours', {
+          hours: this.formatNumberList(hour, t),
+        }),
+        interval: true,
+      };
+    }
+
+    return {
+      text: t('cron.describe.timeFields', { minute, hour }),
+      interval: false,
+    };
+  }
+
+  private static describeDay(
+    dayOfMonth: string,
+    dayOfWeek: string,
+    t: TFunction
+  ): string {
+    if (dayOfMonth === '*' && dayOfWeek === '*') {
       return t('cron.describe.everyDay');
     }
 
-    if (dayOfWeek.includes('-')) {
-      return t('cron.describe.weekdayRange', { range: dayOfWeek });
+    if (dayOfWeek === '*') {
+      return this.describeDayOfMonth(dayOfMonth, t);
     }
 
-    if (dayOfWeek.includes('/')) {
-      return t('cron.describe.everyNDays', {
-        count: dayOfWeek.split('/')[1],
+    if (dayOfMonth === '*') {
+      return this.describeWeekday(dayOfWeek, t);
+    }
+
+    return t('cron.describe.andWeekday', {
+      days: this.describeDayOfMonth(dayOfMonth, t),
+      weekday: this.describeWeekday(dayOfWeek, t),
+    });
+  }
+
+  private static describeDayOfMonth(expression: string, t: TFunction): string {
+    const stepRange = /^(\d+)-(\d+)\/(\d+)$/.exec(expression);
+    if (stepRange) {
+      return t('cron.describe.dayOfMonthStepRange', {
+        start: stepRange[1],
+        end: stepRange[2],
+        step: stepRange[3],
       });
     }
 
-    const dayIndex = parseInt(dayOfWeek, 10);
-    if (!isNaN(dayIndex) && dayIndex >= 0 && dayIndex <= 7) {
-      const dayNames = t('cron.weekdays', {
-        returnObjects: true,
-      }) as unknown as string[];
-      return t('cron.describe.weekdayName', { name: dayNames[dayIndex] });
+    const stepFrom = /^(\d+)\/(\d+)$/.exec(expression);
+    if (stepFrom) {
+      return t('cron.describe.dayOfMonthStepFrom', {
+        start: stepFrom[1],
+        step: stepFrom[2],
+      });
     }
 
-    return dayOfWeek;
+    if (this.isStep(expression)) {
+      return t('cron.describe.dayOfMonthStepFrom', {
+        start: '1',
+        step: expression.split('/')[1],
+      });
+    }
+
+    const range = /^(\d+)-(\d+)$/.exec(expression);
+    if (range) {
+      return t('cron.describe.dayOfMonthRange', {
+        start: range[1],
+        end: range[2],
+      });
+    }
+
+    return t('cron.describe.dayOfMonth', {
+      days: this.formatNumberList(expression, t),
+    });
+  }
+
+  private static describeWeekday(expression: string, t: TFunction): string {
+    if (this.isSingle(expression)) {
+      return t('cron.describe.weekdayName', {
+        name: this.weekdayShort(expression, t),
+      });
+    }
+
+    const range = /^(\d+)-(\d+)$/.exec(expression);
+    if (range) {
+      return t('cron.describe.weekdayRange', {
+        start: this.weekdayShort(range[1], t),
+        end: this.weekdayShort(range[2], t),
+      });
+    }
+
+    const weekdays = this.expandWeekdays(expression);
+    if (weekdays.length === 7) {
+      return t('cron.describe.everyDay');
+    }
+
+    const names = weekdays.map(value => this.weekdayShort(String(value), t));
+
+    return t('cron.describe.weekdayList', {
+      days: names.join(this.translate(t, 'cron.describe.listSeparator')),
+    });
+  }
+
+  /** Expand a weekday field into unique 0-6 values (7 is folded into 0). */
+  private static expandWeekdays(expression: string): number[] {
+    const values = new Set<number>();
+
+    for (const part of expression.split(',')) {
+      const [rangeText, stepText] = part.split('/');
+      const step = stepText ? parseInt(stepText, 10) : 1;
+
+      let start = 0;
+      let end = 7;
+
+      if (rangeText !== '*') {
+        if (rangeText.includes('-')) {
+          const [rangeStart, rangeEnd] = rangeText.split('-').map(Number);
+          start = rangeStart;
+          end = rangeEnd;
+        } else {
+          start = parseInt(rangeText, 10);
+          end = stepText ? 7 : start;
+        }
+      }
+
+      for (let value = start; value <= end; value += step) {
+        values.add(value === 7 ? 0 : value);
+      }
+    }
+
+    return [...values].sort((a, b) => a - b);
+  }
+
+  private static describeMonth(expression: string, t: TFunction): string {
+    if (expression === '*') {
+      return '';
+    }
+
+    if (this.isStep(expression)) {
+      return t('cron.describe.monthEveryN', {
+        count: expression.split('/')[1],
+      });
+    }
+
+    const range = /^(\d+)-(\d+)$/.exec(expression);
+    if (range) {
+      return t('cron.describe.monthRange', {
+        start: range[1],
+        end: range[2],
+      });
+    }
+
+    return t('cron.describe.month', {
+      months: this.formatNumberList(expression, t),
+    });
+  }
+
+  private static formatNumberList(expression: string, t: TFunction): string {
+    const separator = this.translate(t, 'cron.describe.listSeparator');
+
+    return expression
+      .split(',')
+      .map(part => {
+        const range = /^(\d+)-(\d+)$/.exec(part);
+        if (range) {
+          return t('cron.describe.numberRange', {
+            start: range[1],
+            end: range[2],
+          });
+        }
+
+        return part;
+      })
+      .join(separator);
+  }
+
+  private static weekdayShort(value: string, t: TFunction): string {
+    const dayNames = t('cron.weekdays', {
+      returnObjects: true,
+    }) as unknown as string[];
+
+    return dayNames[parseInt(value, 10)] ?? value;
+  }
+
+  private static isSingle(expression: string): boolean {
+    return /^\d+$/.test(expression);
+  }
+
+  private static isStep(expression: string): boolean {
+    return /^\*\/\d+$/.test(expression);
+  }
+
+  private static isListOrRange(expression: string): boolean {
+    return /^\d+([-,]\d+)*$/.test(expression);
+  }
+
+  private static pad(value: string): string {
+    return value.padStart(2, '0');
   }
 }

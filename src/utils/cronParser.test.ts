@@ -30,7 +30,31 @@ describe('CronExpressionParser', () => {
       month: '*',
       dayOfWeek: '1',
     });
-    expect(result.description).toContain('9点');
+    expect(result.description).toBe('每周一 09:00');
+  });
+
+  it('describes interval and day/month combinations naturally', () => {
+    expect(CronExpressionParser.parse('*/5 * * * *', t).description).toBe(
+      '每 5 分钟'
+    );
+    expect(CronExpressionParser.parse('0 9 * * 1-5', t).description).toBe(
+      '每周一至周五 09:00'
+    );
+    expect(CronExpressionParser.parse('30 9 * * 1,3,5', t).description).toBe(
+      '每周一、三、五 09:30'
+    );
+    expect(CronExpressionParser.parse('0 0 1,15 * *', t).description).toBe(
+      '每月 1、15 日 00:00'
+    );
+    expect(CronExpressionParser.parse('0 0 1 1,4,7,10 *', t).description).toBe(
+      '每月 1 日，每年 1、4、7、10 月 00:00'
+    );
+    expect(CronExpressionParser.parse('0 9 * * */2', t).description).toBe(
+      '每周日、二、四、六 09:00'
+    );
+    expect(CronExpressionParser.parse('0 0 */5 * *', t).description).toBe(
+      '每月从 1 日起每 5 天 00:00'
+    );
   });
 
   it('accepts lists, ranges and steps', () => {

@@ -54,6 +54,37 @@ describe('CronSchedulePredictor', () => {
     ]);
   });
 
+  it('evaluates the expression in the requested timezone', () => {
+    const start = new Date(Date.UTC(2026, 0, 1, 0, 0, 0));
+
+    const utc = CronSchedulePredictor.predictNextSchedules(
+      '0 9 * * *',
+      1,
+      start,
+      'UTC'
+    );
+    expect(utc[0].toISOString()).toBe('2026-01-01T09:00:00.000Z');
+
+    const shanghai = CronSchedulePredictor.predictNextSchedules(
+      '0 9 * * *',
+      1,
+      start,
+      'Asia/Shanghai'
+    );
+    expect(shanghai[0].toISOString()).toBe('2026-01-01T01:00:00.000Z');
+  });
+
+  it('returns an empty array when the date never exists', () => {
+    expect(
+      CronSchedulePredictor.predictNextSchedules(
+        '0 0 31 2 *',
+        5,
+        new Date(Date.UTC(2026, 0, 1)),
+        'UTC'
+      )
+    ).toEqual([]);
+  });
+
   it('returns an empty array for an invalid expression', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
 

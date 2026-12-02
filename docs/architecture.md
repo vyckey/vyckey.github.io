@@ -59,12 +59,15 @@ The Vite config is in `vite.config.ts`. The dev server runs on port 3000, produc
 
 ## Layout and State
 
-`ToolsLayout` renders an antd `Layout` with a two-level horizontal menu and an `<Outlet />`. The first level is a tool category; its dropdown lists the tools registered under that category. The menu is generated from the tool registry in `src/config/tools.tsx`; tool leaf keys must match the final segment of each route path, and tools with `inMenu: false` are hidden from the menu. The registry also drives the `/tools` index cards and search. All tools manage their own local state with React hooks; there is no global store or server API.
+`ToolsLayout` renders an antd `Layout` with a two-level horizontal menu and an `<Outlet />`. The first level is a tool category; its dropdown lists the tools registered under that category. The menu is generated from the tool registry in `src/config/tools.tsx`; tool leaf keys must match the final segment of each route path, and tools with `inMenu: false` are hidden from the menu. The registry also drives the `/tools` index cards and search. Tools manage their own local state with React hooks. The only global store is `src/store/themeStore.ts` (Zustand), which persists the light/dark preference and feeds antd's `ConfigProvider`.
 
 ## Shared Modules
 
 - `src/components/CopyButton.tsx` — copy button backed by `src/utils/clipboard.ts`.
 - `src/components/CopyableTextArea.tsx` — text area with a copy button.
+- `src/components/LanguageSwitcher.tsx` — language toggle.
+- `src/components/ThemeSwitcher.tsx` — light/dark toggle.
+- `src/store/themeStore.ts` — Zustand store for the theme mode, persisted in localStorage.
 - `src/config/tools.tsx` — tool registry for the menu and the `/tools` index.
 - `src/util/password.tsx` — password hashing/generation logic.
 - `src/utils/clipboard.ts` — Clipboard API with a legacy fallback.
@@ -80,7 +83,7 @@ The Vite config is in `vite.config.ts`. The dev server runs on port 3000, produc
 
 ## Styling
 
-Global styles live in `src/index.css` and `src/App.css`; the latter includes the terminal-themed home page. Components mostly use antd primitives and inline `style` props. There is no CSS Modules, Tailwind, or CSS-in-JS setup.
+Global styles live in `src/index.css` and `src/App.css`; the latter includes the terminal-themed home page. Components mostly use antd primitives and inline `style` props. There is no CSS Modules, Tailwind, or CSS-in-JS setup. Light/dark mode is driven by `data-theme` on `<html>`, antd's `defaultAlgorithm`/`darkAlgorithm`, and CSS variables in `App.css` (`--home-*`, `--markdown-*`).
 
 ## Build and Deployment
 

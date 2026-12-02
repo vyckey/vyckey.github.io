@@ -103,7 +103,7 @@ function downloadFile(filename: string, content: string, type: string) {
 const MarkdownTool: React.FC = () => {
   const { t } = useTranslation();
   const {
-    token: { colorBorder, colorFillTertiary },
+    token: { colorBorder, colorFillTertiary, colorBgContainer },
   } = theme.useToken();
   const [value, setValue] = useState(() =>
     t('markdown.sample', { returnObjects: true }).join('\n')
@@ -149,7 +149,7 @@ const MarkdownTool: React.FC = () => {
         height: '100%',
         padding: '8px 20px',
         overflow: 'auto',
-        background: '#fff',
+        background: colorBgContainer,
       }}>
       <div ref={previewRef} className="markdown-preview">
         <ReactMarkdown

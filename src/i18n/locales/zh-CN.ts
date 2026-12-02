@@ -26,6 +26,11 @@ const language = {
   label: '语言',
 };
 
+const theme = {
+  toLight: '切换到浅色模式',
+  toDark: '切换到深色模式',
+};
+
 const layout = {
   allTools: '全部工具',
 };
@@ -1162,6 +1167,7 @@ const zhCN = {
   translation: {
     common,
     language,
+    theme,
     layout,
     toolsIndex,
     notFound,

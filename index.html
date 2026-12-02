@@ -10,6 +10,36 @@
       content="Vyckey's developer tools and personal site" />
     <link rel="apple-touch-icon" href="/logo192.png" />
     <link rel="manifest" href="/manifest.json" />
+    <script type="text/javascript">
+      // Apply the saved colour scheme before the bundle loads to avoid a flash
+      // of the wrong theme. Keep the storage format in sync with themeStore.ts.
+      (function () {
+        var mode = null;
+        try {
+          var raw = localStorage.getItem('vyckey.theme');
+          if (raw) {
+            try {
+              mode = JSON.parse(raw).state.mode;
+            } catch (e) {
+              mode = raw;
+            }
+          }
+        } catch (e) {
+          // localStorage may be unavailable; use the system preference.
+        }
+
+        if (mode !== 'light' && mode !== 'dark') {
+          mode =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+        }
+
+        document.documentElement.dataset.theme = mode;
+        document.documentElement.style.colorScheme = mode;
+      })();
+    </script>
     <!-- Start Single Page Apps for GitHub Pages -->
     <script type="text/javascript">
       // Single Page Apps for GitHub Pages

@@ -1,13 +1,17 @@
 import React from 'react';
 import { AppstoreOutlined, HomeOutlined } from '@ant-design/icons';
-import { Button, Result, Space } from 'antd';
+import { Button, Result, Space, theme } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from '../components/LanguageSwitcher';
+import ThemeSwitcher from '../components/ThemeSwitcher';
 
 const NotFound: React.FC = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const {
+    token: { colorBgLayout },
+  } = theme.useToken();
 
   return (
     <div
@@ -17,8 +21,9 @@ const NotFound: React.FC = () => {
         justifyContent: 'center',
         minHeight: '100vh',
         padding: 24,
-        background: '#f0f2f5',
+        background: colorBgLayout,
       }}>
+      <ThemeSwitcher floating />
       <LanguageSwitcher floating />
       <Result
         status="404"

@@ -1,5 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, Flex, Input, message, Select, Switch, Tabs } from 'antd';
+import {
+  Button,
+  Flex,
+  Input,
+  message,
+  Select,
+  Switch,
+  Tabs,
+  theme as antdTheme,
+} from 'antd';
 import type { TextAreaRef } from 'antd/es/input/TextArea';
 import { Splitter } from 'antd';
 import ReactJsonImport, {
@@ -64,6 +73,9 @@ const jsonThemes = [
 
 const JsonViewer: React.FC<JsonViewerProps> = ({ initialData }) => {
   const { t } = useTranslation();
+  const {
+    token: { colorFillTertiary, colorBorderSecondary, colorTextTertiary },
+  } = antdTheme.useToken();
   const [textValue, setTextValue] = useState('');
   const [jsonValue, setJsonValue] = useState<object>(initialData || {});
   const [cachedJsonValue, setCachedJsonValue] = useState<object | undefined>(
@@ -353,10 +365,10 @@ const JsonViewer: React.FC<JsonViewerProps> = ({ initialData }) => {
               ref={lineNumbersRef}
               style={{
                 width: '40px',
-                backgroundColor: '#f5f5f5',
-                borderRight: '1px solid #d9d9d9',
+                backgroundColor: colorFillTertiary,
+                borderRight: `1px solid ${colorBorderSecondary}`,
                 textAlign: 'right',
-                color: '#999',
+                color: colorTextTertiary,
                 overflow: 'hidden',
                 userSelect: 'none',
               }}>

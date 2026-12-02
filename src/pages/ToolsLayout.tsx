@@ -4,6 +4,7 @@ import { Button, Layout, Menu, MenuProps, theme } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from '../components/LanguageSwitcher';
+import ThemeSwitcher from '../components/ThemeSwitcher';
 import { useTools } from '../config/tools';
 
 const { Header, Content, Footer } = Layout;
@@ -78,6 +79,7 @@ const ToolsLayout: React.FC = () => {
           items={menuItems}
           onClick={onClickMenu}
         />
+        <ThemeSwitcher style={{ flexShrink: 0 }} />
         <LanguageSwitcher style={{ flexShrink: 0, marginRight: 8 }} />
       </Header>
       <Layout>

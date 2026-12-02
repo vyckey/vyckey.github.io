@@ -29,7 +29,8 @@
     "react-router-dom": "^7.18.5",
     "remark-gfm": "^4.0.1",
     "smol-toml": "^1.9.1",
-    "web-vitals": "^6.2.3"
+    "web-vitals": "^6.2.3",
+    "zustand": "^5.1.0"
   },
   "scripts": {
     "dev": "vite",

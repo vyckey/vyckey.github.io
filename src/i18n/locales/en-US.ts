@@ -28,6 +28,11 @@ const language = {
   label: 'Language',
 };
 
+const theme = {
+  toLight: 'Switch to light mode',
+  toDark: 'Switch to dark mode',
+};
+
 const layout = {
   allTools: 'All tools',
 };
@@ -1201,6 +1206,7 @@ const enUS = {
   translation: {
     common,
     language,
+    theme,
     layout,
     toolsIndex,
     notFound,

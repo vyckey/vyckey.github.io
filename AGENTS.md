@@ -24,6 +24,7 @@ The build tooling was migrated from Create React App (`react-scripts`) to **Vite
 | Routing | React Router 7 (`createBrowserRouter`) |
 | Build | Vite 8 + `@vitejs/plugin-react` |
 | Testing | Vitest 5 + jsdom + Testing Library |
+| State | `zustand` 5 (theme preference only; tools keep local state) |
 | Time | `moment` / `moment-timezone`, a little `dayjs` (antd DatePicker) |
 | Crypto | `crypto-js` (MD5/Base64/HMAC), `jsencrypt` (RSA) |
 | Text diff | `diff` + `diff2html` + `highlight.js` |
@@ -115,7 +116,7 @@ All routes are defined in `src/router/Router.tsx` with `createBrowserRouter`.
 
 Each tool is a standalone function component under `src/components/tools/`:
 
-- State is fully local (`useState` / `useRef` / `useEffect`); there is no Redux/Zustand/Context.
+- State is fully local (`useState` / `useRef` / `useEffect`) inside tools; the only global store is `src/store/themeStore.ts` (Zustand) for the light/dark preference.
 - Forms use antd `Form`, feedback uses `message`, and layout uses `Flex` / `Space` / `Card`.
 - Multi-mode tools are organized with `Tabs type="card"` (encryption, encoding, JSON, regex).
 - The encoder/decoder panels live in `components/tools/encoder/` and share `TransformPanel`; add new encoding tabs there instead of growing `EncoderDecoder.tsx`.
@@ -129,6 +130,8 @@ Each tool is a standalone function component under `src/components/tools/`:
 | `src/components/CopyButton.tsx` | Copy to clipboard using `src/utils/clipboard.ts`; shows success/failure feedback |
 | `src/components/CopyableTextArea.tsx` | `TextArea` with a copy button (placed left of antd's clear icon) |
 | `src/components/LanguageSwitcher.tsx` | antd `Select` language toggle bound to `i18n.changeLanguage`; `floating` pins it to the top-right on header-less pages |
+| `src/components/ThemeSwitcher.tsx` | Light/dark toggle backed by `useThemeStore`; `floating` pins it to the top-right on header-less pages |
+| `src/store/themeStore.ts` | Zustand store for the theme mode, persisted in `localStorage['vyckey.theme']` |
 | `src/config/tools.tsx` | Tool registry: `key`, `path`, `category`, icon and search keywords; labels/descriptions come from `useTools()` |
 | `src/i18n/index.ts` | `react-i18next` initialization, language resolution/persistence, typed translation keys |
 | `src/i18n/translateError.ts` | Translates an `I18nError` thrown by a pure utility |
@@ -156,7 +159,7 @@ Each tool is a standalone function component under `src/components/tools/`:
 - `zh-CN.ts` defines the keys; `en-US.ts` uses `satisfies typeof zhCN`, so `npx tsc --noEmit` reports missing or extra English keys.
 - `CustomTypeOptions` is augmented with the Chinese resources, so `t('...')` gets autocomplete and key checking.
 - Initial language: `localStorage['vyckey.language']` → `navigator.language` → `zh-CN`. The `languageChanged` listener persists the choice and syncs `<html lang>`. Initialization is synchronous (`initAsync: false`) because resources are bundled.
-- Every component reads copy through `const { t } = useTranslation()`. `LanguageSwitcher` (antd `Select`) is mounted in the top-right of the homepage header, the tools header, and floated on header-less pages (`/tools/password`, 404).
+- Every component reads copy through `const { t } = useTranslation()`. `LanguageSwitcher` (antd `Select`) and `ThemeSwitcher` (icon button) are mounted in the top-right of the homepage header and the tools header, and floated together on header-less pages (`/tools/password`, 404).
 - `src/config/tools.tsx` stores only language-neutral metadata. `useTools()` combines it with `tool.registry.<key>` and `tool.categories.<key>`, so a new tool needs both registry entries.
 - Pure utilities must not contain user-facing copy: throw `new I18nError('some.key', params)` from `src/utils/errors.ts` and render it with `translateError(t, error)` (`src/i18n/translateError.ts`). `src/utils/cronParser.ts` instead takes an optional `t` because its description is generated from templates.
 - Migration status: complete — home page, tools layout/index/404, shared copy components, and every tool including `PasswordGenerator` read copy from i18n.
@@ -166,14 +169,15 @@ Each tool is a standalone function component under `src/components/tools/`:
 1. The browser requests any path; GitHub Pages restores it as an SPA route via `public/404.html` and the redirect script in the root `index.html`.
 2. `RouterProvider` matches the route, and `ToolsLayout` renders the menu plus `<Outlet />`.
 3. Tool components own their state and call browser APIs or third-party libraries directly; results are displayed with antd components.
-4. There are no network requests other than the IP lookup, and there is no global cache or persistence (a refresh resets everything).
+4. There are no network requests other than the IP lookup. Tool state resets on refresh; the only persisted preference is the theme mode in `localStorage['vyckey.theme']`.
 
 ### 3.7 Styling
 
-- `src/index.css`: global base styles, fonts, and `.form-container`.
-- `src/App.css`: global styles, including the terminal-themed home page (`.bright-*`, `.terminal-*`).
+- `src/index.css`: global base styles, fonts, body background and `.form-container`.
+- `src/App.css`: global styles, including the terminal-themed home page (`.bright-*`, `.terminal-*`) and the light/dark CSS variables.
 - Components use mostly antd `style` props; there are no CSS Modules, Tailwind, or CSS-in-JS solutions.
-- No custom theme is configured; the antd default theme is used (`theme.useToken()` reads colors).
+- Theme switching: `src/store/themeStore.ts` holds `light`/`dark`; `App.tsx` feeds it to antd `ConfigProvider` (`defaultAlgorithm` / `darkAlgorithm`) and sets `data-theme` on `<html>`. Global CSS reads tokens such as `--home-bg`, `--home-panel`, `--home-text` and `--markdown-*`; add new hardcoded colors as variables so both modes work. `index.html` applies the saved mode before the bundle loads to avoid a flash.
+- The terminal card on the home page stays dark in both modes on purpose; everything else follows the variables.
 
 ### 3.8 Build and Deployment
 
@@ -246,6 +250,7 @@ vyckey.github.io/
 │   │   ├── CopyButton.tsx          # Shared copy button
 │   │   ├── CopyableTextArea.tsx    # Text area with a copy button
 │   │   ├── LanguageSwitcher.tsx    # 中文 / English toggle
+│   │   ├── ThemeSwitcher.tsx       # Light / dark toggle
 │   │   └── tools/                  # Tool components (one per route)
 │   │       ├── Timestamp.tsx
 │   │       ├── TimerPanel.tsx
@@ -263,6 +268,8 @@ vyckey.github.io/
 │   │       └── PasswordGenerator.tsx
 │   ├── util/
 │   │   └── password.tsx            # Password hashing/generation
+│   ├── store/
+│   │   └── themeStore.ts           # Zustand theme store (light/dark)
 │   └── utils/
 │       ├── clipboard.ts            # Clipboard API + fallback
 │       ├── cronParser.ts           # Cron parsing and validation

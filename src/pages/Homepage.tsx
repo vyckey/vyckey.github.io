@@ -13,6 +13,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from '../components/LanguageSwitcher';
+import ThemeSwitcher from '../components/ThemeSwitcher';
 import '../App.css';
 
 const { Header, Content, Footer } = Layout;
@@ -94,6 +95,7 @@ function Homepage() {
           />
 
           <Space size={8} className="header-socials">
+            <ThemeSwitcher />
             <LanguageSwitcher />
             <Button
               type="text"

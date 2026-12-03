@@ -5,6 +5,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 import ThemeSwitcher from '../components/ThemeSwitcher';
+import HomeButton from '../components/HomeButton';
 import { useTools } from '../config/tools';
 
 const { Header, Content, Footer } = Layout;
@@ -64,10 +65,11 @@ const ToolsLayout: React.FC = () => {
           padding: '0 8px 0 0',
           background: colorBgContainer,
         }}>
+        <HomeButton showLabel style={{ flexShrink: 0, marginLeft: 8 }} />
         <Button
           type={isIndex ? 'primary' : 'text'}
           icon={<AppstoreOutlined />}
-          style={{ flexShrink: 0, marginLeft: 8, marginRight: 8 }}
+          style={{ flexShrink: 0, marginLeft: 0, marginRight: 8 }}
           onClick={() => navigate('/tools')}>
           {t('layout.allTools')}
         </Button>

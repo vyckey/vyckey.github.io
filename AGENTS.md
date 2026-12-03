@@ -28,6 +28,7 @@ The build tooling was migrated from Create React App (`react-scripts`) to **Vite
 | Time | `moment` / `moment-timezone`, a little `dayjs` (antd DatePicker) |
 | Crypto | `crypto-js` (MD5/Base64/HMAC), `jsencrypt` (RSA) |
 | Text diff | `diff` + `diff2html` + `highlight.js` |
+| Barcode | `jsbarcode` (SVG preview and PNG/SVG export) |
 | JSON viewer | `react-json-view` |
 | Package manager | pnpm 11 (the repo only has `pnpm-lock.yaml`) |
 | Deployment | GitHub Pages (GitHub Actions → `gh-pages` branch); Docker + Nginx is also available |
@@ -86,7 +87,7 @@ All routes are defined in `src/router/Router.tsx` with `createBrowserRouter`.
 | `/` | `pages/Homepage.tsx` | Terminal-styled home page |
 | `/home` | `pages/Homepage.tsx` | Alias of the home page |
 | `/tools` | `pages/ToolsIndex.tsx` | Searchable index of all tools, rendered inside the tools layout |
-| `/tools/timestamp` | `components/tools/Timestamp.tsx` | Timestamp/date conversion, time zones |
+| `/tools/timestamp` | `components/tools/Timestamp.tsx` | Timestamp/date conversion, auto unit detection, relative input, quick times, editable log |
 | `/tools/timer` | `components/tools/TimerPanel.tsx` | Countdown and elapsed-time tools |
 | `/tools/textdiff` | `components/tools/TextDiffTool.tsx` | Text comparison; rendering delegated to `TextDiffView.tsx` |
 | `/tools/markdown` | `components/tools/MarkdownTool.tsx` | Markdown live preview (GFM), export to `.md` / `.html` |
@@ -94,6 +95,7 @@ All routes are defined in `src/router/Router.tsx` with `createBrowserRouter`.
 | `/tools/encryption` | `components/tools/Encryption.tsx` | MD5, SHA-256, Base64, RSA encryption/decryption |
 | `/tools/json` | `components/tools/JsonTools.tsx` | JSON parsing, formatting, sorting, themes, download |
 | `/tools/qrcode` | `components/tools/QRCodeGenerator.tsx` | QR code generation with canvas/SVG, colors, size, and logo |
+| `/tools/barcode` | `components/tools/BarcodeGenerator.tsx` | Barcode generation (CODE128, EAN, UPC, …) with live SVG preview and PNG/SVG download |
 | `/tools/ipaddress` | `components/tools/IPAddressView.tsx` | IPv4/IPv6 validation + `ip-api.com` lookup |
 | `/tools/cron` | `components/tools/CronTool.tsx` | Cron parsing and next-run prediction |
 | `/tools/regex` | `components/tools/RegexTool.tsx` | Regex matching, highlighting, replacement, flags, syntax reference |
@@ -109,7 +111,7 @@ All routes are defined in `src/router/Router.tsx` with `createBrowserRouter`.
 - Tool leaves are generated from `src/config/tools.tsx` (`menuGroups` / `groupTools`); each leaf key **must match the route segment** (for example, `timestamp`). Tools with `inMenu: false` are excluded from the menu but remain on the index.
 - The selected key is resolved by matching `tool.path` against `useLocation().pathname` (trailing slashes ignored); on the `/tools` index nothing is selected. Only tool leaves navigate to `/tools/<key>`; category entries just open their dropdown.
 - Tool content is rendered through `<Outlet />`.
-- The header's "全部工具" button links to `/tools`, the searchable tool index (`pages/ToolsIndex.tsx`).
+- The header's "首页" button links back to `/`, and the "全部工具" button links to `/tools`, the searchable tool index (`pages/ToolsIndex.tsx`).
 - `src/config/tools.tsx` is the single source of truth for labels, icons, categories, descriptions and search keywords; the menu and the index are both derived from it.
 
 ### 3.4 Tool Component Pattern
@@ -128,6 +130,7 @@ Each tool is a standalone function component under `src/components/tools/`:
 | Module | Responsibility |
 | --- | --- |
 | `src/components/CopyButton.tsx` | Copy to clipboard using `src/utils/clipboard.ts`; shows success/failure feedback |
+| `src/components/HomeButton.tsx` | Back-to-home button; `floating` pins it to the top-left on header-less pages |
 | `src/components/CopyableTextArea.tsx` | `TextArea` with a copy button (placed left of antd's clear icon) |
 | `src/components/LanguageSwitcher.tsx` | antd `Select` language toggle bound to `i18n.changeLanguage`; `floating` pins it to the top-right on header-less pages |
 | `src/components/ThemeSwitcher.tsx` | Light/dark toggle backed by `useThemeStore`; `floating` pins it to the top-right on header-less pages |
@@ -146,6 +149,7 @@ Each tool is a standalone function component under `src/components/tools/`:
 | `src/utils/passwordStrength.ts` | UI strength score for generated passwords |
 | `src/utils/regex.ts` | Regex match collection and highlighting without infinite loops |
 | `src/utils/rsa.ts` | PKCS#1 → PKCS#8 private key conversion |
+| `src/utils/timestampLog.ts` | Timestamp/date conversion (auto unit detection, ISO/relative parsing) and the persisted conversion log (add/dedupe/load/save) |
 | `src/utils/encoding.ts` | Base64/Base64URL, URL, HTML entity, hex, Unicode escape and radix conversion |
 | `src/utils/hash.ts` | MD5/SHA-1/SHA-256/SHA-512 hashing via `crypto-js` |
 | `src/utils/jwt.ts` | JWT decoding, HS256 verification, exp/iat/nbf formatting |
@@ -159,7 +163,7 @@ Each tool is a standalone function component under `src/components/tools/`:
 - `zh-CN.ts` defines the keys; `en-US.ts` uses `satisfies typeof zhCN`, so `npx tsc --noEmit` reports missing or extra English keys.
 - `CustomTypeOptions` is augmented with the Chinese resources, so `t('...')` gets autocomplete and key checking.
 - Initial language: `localStorage['vyckey.language']` → `navigator.language` → `zh-CN`. The `languageChanged` listener persists the choice and syncs `<html lang>`. Initialization is synchronous (`initAsync: false`) because resources are bundled.
-- Every component reads copy through `const { t } = useTranslation()`. `LanguageSwitcher` (antd `Select`) and `ThemeSwitcher` (icon button) are mounted in the top-right of the homepage header and the tools header, and floated together on header-less pages (`/tools/password`, 404).
+- Every component reads copy through `const { t } = useTranslation()`. `LanguageSwitcher` (antd `Select`) and `ThemeSwitcher` (icon button) are mounted in the top-right of the homepage header and the tools header, and floated together on header-less pages (`/tools/password`, 404). `HomeButton` provides the way back to `/`: it sits at the left of the tools header and floats at the top-left of `/tools/password`.
 - `src/config/tools.tsx` stores only language-neutral metadata. `useTools()` combines it with `tool.registry.<key>` and `tool.categories.<key>`, so a new tool needs both registry entries.
 - Pure utilities must not contain user-facing copy: throw `new I18nError('some.key', params)` from `src/utils/errors.ts` and render it with `translateError(t, error)` (`src/i18n/translateError.ts`). `src/utils/cronParser.ts` instead takes an optional `t` because its description is generated from templates.
 - Migration status: complete — home page, tools layout/index/404, shared copy components, and every tool including `PasswordGenerator` read copy from i18n.
@@ -169,7 +173,7 @@ Each tool is a standalone function component under `src/components/tools/`:
 1. The browser requests any path; GitHub Pages restores it as an SPA route via `public/404.html` and the redirect script in the root `index.html`.
 2. `RouterProvider` matches the route, and `ToolsLayout` renders the menu plus `<Outlet />`.
 3. Tool components own their state and call browser APIs or third-party libraries directly; results are displayed with antd components.
-4. There are no network requests other than the IP lookup. Tool state resets on refresh; the only persisted preference is the theme mode in `localStorage['vyckey.theme']`.
+4. There are no network requests other than the IP lookup. Tool state resets on refresh, except for two localStorage-backed preferences: the theme mode (`vyckey.theme`) and the timestamp conversion log (`vyckey.timestamp.log`, capped at 50 entries).
 
 ### 3.7 Styling
 
@@ -249,6 +253,7 @@ vyckey.github.io/
 │   ├── components/
 │   │   ├── CopyButton.tsx          # Shared copy button
 │   │   ├── CopyableTextArea.tsx    # Text area with a copy button
+│   │   ├── HomeButton.tsx          # Back-to-home button (inline or floating)
 │   │   ├── LanguageSwitcher.tsx    # 中文 / English toggle
 │   │   ├── ThemeSwitcher.tsx       # Light / dark toggle
 │   │   └── tools/                  # Tool components (one per route)
@@ -262,6 +267,7 @@ vyckey.github.io/
 │   │       ├── Encryption.tsx
 │   │       ├── JsonTools.tsx
 │   │       ├── QRCodeGenerator.tsx
+│   │       ├── BarcodeGenerator.tsx # CODE128/EAN/UPC barcode preview + export
 │   │       ├── IPAddressView.tsx
 │   │       ├── CronTool.tsx
 │   │       ├── RegexTool.tsx
@@ -280,7 +286,8 @@ vyckey.github.io/
 │       ├── jwt.ts                  # JWT decode + HS256 verification
 │       ├── passwordStrength.ts     # Password strength score
 │       ├── regex.ts                # Regex matching/highlighting
-│       └── rsa.ts                  # PKCS#1 to PKCS#8 conversion
+│       ├── rsa.ts                  # PKCS#1 to PKCS#8 conversion
+│       └── timestampLog.ts         # Timestamp conversion + persisted log
 └── build/                          # Build output (generated, ignored, do not edit)
 ```
 

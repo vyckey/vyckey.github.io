@@ -32,6 +32,8 @@ const theme = {
 };
 
 const layout = {
+  home: '首页',
+  backHome: '返回首页',
   allTools: '全部工具',
 };
 
@@ -174,6 +176,10 @@ const tool = {
       label: '二维码生成',
       description: '生成带颜色和 Logo 的二维码，支持下载',
     },
+    barcode: {
+      label: '条形码生成',
+      description: '生成 CODE128、EAN、UPC 等格式的条形码并下载',
+    },
     password: {
       label: '密码生成',
       description: '生成高强度随机密码并评估密码强度',
@@ -236,15 +242,63 @@ const timestamp = {
   switchTo: '↺切换{{unit}}',
   invalidTimestamp: '无效的时间戳',
   invalidDate: '无效的日期时间，请使用 YYYY-MM-DD HH:mm:ss 格式',
+  invalidTimezone: '无效的时区：{{timezone}}',
   timestampToDate: '时间戳转日期时间',
   dateToTimestamp: '日期时间转时间戳',
   units: {
+    auto: '自动识别',
     millis: '毫秒(ms)',
     seconds: '秒(s)',
+    micros: '微秒(μs)',
+    nanos: '纳秒(ns)',
+  },
+  autoDetected: '自动识别为{{unit}}',
+  autoUnknown: '无法识别单位，请输入纯数字时间戳',
+  dateInputHint:
+    '支持 YYYY-MM-DD HH:mm:ss、ISO 8601 等常见格式，以及「3天前」「2小时后」等相对时间',
+  recordNow: '记录当前时间',
+  recorded: '已写入转换日志',
+  quick: {
+    label: '快捷时间',
+    now: '现在',
+    today: '今天 0 点',
+    hourAgo: '1 小时前',
+    hourLater: '1 小时后',
+    dayAgo: '1 天前',
+    dayLater: '1 天后',
+    weekAgo: '1 周前',
+    weekLater: '1 周后',
   },
   timestampRequired: '请输入时间戳',
   dateRequired: '请输入YYYY-MM-DD HH:mm:ss格式日期',
   convert: '转换',
+  log: {
+    title: '转换记录',
+    empty: '还没有转换记录，转换一次就会自动记录在这里',
+    type: {
+      timestampToDate: '时间戳 → 日期',
+      dateToTimestamp: '日期 → 时间戳',
+    },
+    conversionType: '类型',
+    input: '输入',
+    unit: '单位',
+    timezone: '时区',
+    output: '结果',
+    createdAt: '记录时间',
+    actions: '操作',
+    edit: '编辑',
+    save: '保存',
+    cancel: '取消',
+    replay: '重放',
+    replaySuccess: '已重新转换并回填到上方表单',
+    updateSuccess: '记录已更新',
+    delete: '删除',
+    deleteConfirm: '确定删除这条记录吗？',
+    deleted: '记录已删除',
+    clearConfirm: '确定清空全部转换记录吗？',
+    cleared: '转换记录已清空',
+    persistHint: '转换记录只保存在当前浏览器中，最多保留 50 条',
+  },
 };
 
 const timer = {
@@ -536,6 +590,39 @@ const qrcode = {
   noCanvas: '未找到二维码画布',
   saveFailed: '保存二维码失败',
   noSvg: '未找到二维码 SVG',
+};
+
+const barcode = {
+  title: '条形码生成',
+  input: '条码内容',
+  inputPlaceholder: '输入要编码的文本或数字',
+  format: '条码格式',
+  width: '线条宽度',
+  height: '条码高度',
+  displayValue: '显示文本',
+  fontSize: '文字大小',
+  margin: '留白',
+  background: '背景颜色',
+  lineColor: '线条颜色',
+  preview: '条码预览',
+  empty: '输入内容后即可生成条形码',
+  invalidInput: '内容不符合 {{format}} 格式要求',
+  saveSvg: '下载 SVG',
+  savePng: '下载 PNG',
+  saveFailed: '保存条形码失败',
+  noSvg: '未找到条形码 SVG',
+  hints: {
+    CODE128: '支持任意 ASCII 字符',
+    CODE39: '支持数字、大写字母及 - . $ / + % 和空格',
+    CODE93: '支持数字、大写字母及 - . $ / + % 和空格',
+    EAN13: '需要 12 位数字（自动补校验位）或 13 位数字',
+    EAN8: '需要 7 位数字（自动补校验位）或 8 位数字',
+    UPC: '需要 11 位数字（自动补校验位）或 12 位数字',
+    ITF14: '需要 13 位数字（自动补校验位）或 14 位数字',
+    MSI: '仅支持数字',
+    pharmacode: '支持 3 到 131070 的整数',
+    codabar: '支持数字及 - $ : / . +，可用 A–D 作为起始/终止符',
+  },
 };
 
 const ip = {
@@ -1181,6 +1268,7 @@ const zhCN = {
     encryption,
     json,
     qrcode,
+    barcode,
     ip,
     cron,
     regex,

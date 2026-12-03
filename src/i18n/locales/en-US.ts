@@ -34,6 +34,8 @@ const theme = {
 };
 
 const layout = {
+  home: 'Home',
+  backHome: 'Back to home',
   allTools: 'All tools',
 };
 
@@ -185,6 +187,11 @@ const tool = {
       label: 'QR Code',
       description: 'Generate colored QR codes with logos and download them',
     },
+    barcode: {
+      label: 'Barcode Generator',
+      description:
+        'Generate CODE128, EAN, UPC and other barcodes and download them',
+    },
     password: {
       label: 'Password Generator',
       description: 'Generate strong random passwords and score their strength',
@@ -251,15 +258,65 @@ const timestamp = {
   switchTo: '↺ Switch to {{unit}}',
   invalidTimestamp: 'Invalid timestamp',
   invalidDate: 'Invalid date/time, use the YYYY-MM-DD HH:mm:ss format',
+  invalidTimezone: 'Invalid timezone: {{timezone}}',
   timestampToDate: 'Timestamp to date/time',
   dateToTimestamp: 'Date/time to timestamp',
   units: {
+    auto: 'Auto detect',
     millis: 'Milliseconds (ms)',
     seconds: 'Seconds (s)',
+    micros: 'Microseconds (μs)',
+    nanos: 'Nanoseconds (ns)',
+  },
+  autoDetected: 'Detected as {{unit}}',
+  autoUnknown: 'Cannot detect the unit; enter a numeric timestamp',
+  dateInputHint:
+    'Accepts common formats such as YYYY-MM-DD HH:mm:ss and ISO 8601, plus relative input like "3 days ago" or "in 2 hours"',
+  recordNow: 'Record current time',
+  recorded: 'Added to the conversion log',
+  quick: {
+    label: 'Quick time',
+    now: 'Now',
+    today: 'Today 00:00',
+    hourAgo: '1 hour ago',
+    hourLater: 'In 1 hour',
+    dayAgo: '1 day ago',
+    dayLater: 'In 1 day',
+    weekAgo: '1 week ago',
+    weekLater: 'In 1 week',
   },
   timestampRequired: 'Please enter a timestamp',
   dateRequired: 'Please enter a date in YYYY-MM-DD HH:mm:ss format',
   convert: 'Convert',
+  log: {
+    title: 'Conversion log',
+    empty:
+      'No conversions yet. Every conversion is recorded here automatically.',
+    type: {
+      timestampToDate: 'Timestamp → Date',
+      dateToTimestamp: 'Date → Timestamp',
+    },
+    conversionType: 'Type',
+    input: 'Input',
+    unit: 'Unit',
+    timezone: 'Timezone',
+    output: 'Result',
+    createdAt: 'Recorded at',
+    actions: 'Actions',
+    edit: 'Edit',
+    save: 'Save',
+    cancel: 'Cancel',
+    replay: 'Replay',
+    replaySuccess: 'Converted again and filled into the form above',
+    updateSuccess: 'Log entry updated',
+    delete: 'Delete',
+    deleteConfirm: 'Delete this log entry?',
+    deleted: 'Log entry deleted',
+    clearConfirm: 'Clear the whole conversion log?',
+    cleared: 'Conversion log cleared',
+    persistHint:
+      'The log is stored in this browser only, keeping the latest 50 entries',
+  },
 };
 
 const timer = {
@@ -554,6 +611,39 @@ const qrcode = {
   noCanvas: 'QR code canvas not found',
   saveFailed: 'Failed to save the QR code',
   noSvg: 'QR code SVG not found',
+};
+
+const barcode = {
+  title: 'Barcode Generator',
+  input: 'Barcode content',
+  inputPlaceholder: 'Enter the text or digits to encode',
+  format: 'Barcode format',
+  width: 'Bar width',
+  height: 'Barcode height',
+  displayValue: 'Show text',
+  fontSize: 'Font size',
+  margin: 'Margin',
+  background: 'Background color',
+  lineColor: 'Line color',
+  preview: 'Barcode preview',
+  empty: 'Enter content to generate a barcode',
+  invalidInput: 'The content is not valid for {{format}}',
+  saveSvg: 'Download SVG',
+  savePng: 'Download PNG',
+  saveFailed: 'Failed to save the barcode',
+  noSvg: 'Barcode SVG not found',
+  hints: {
+    CODE128: 'Supports any ASCII character',
+    CODE39: 'Supports digits, uppercase letters, - . $ / + %, and spaces',
+    CODE93: 'Supports digits, uppercase letters, - . $ / + %, and spaces',
+    EAN13: 'Needs 12 digits (check digit added) or 13 digits',
+    EAN8: 'Needs 7 digits (check digit added) or 8 digits',
+    UPC: 'Needs 11 digits (check digit added) or 12 digits',
+    ITF14: 'Needs 13 digits (check digit added) or 14 digits',
+    MSI: 'Digits only',
+    pharmacode: 'An integer from 3 to 131070',
+    codabar: 'Digits and - $ : / . +; A–D may be used as start/stop characters',
+  },
 };
 
 const ip = {
@@ -1220,6 +1310,7 @@ const enUS = {
     encryption,
     json,
     qrcode,
+    barcode,
     ip,
     cron,
     regex,

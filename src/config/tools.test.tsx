@@ -30,7 +30,11 @@ describe('tool registry groups', () => {
       group.items.map(tool => tool.key)
     );
 
-    expect(generator?.items.map(tool => tool.key)).toEqual(['qrcode', 'uuid']);
+    expect(generator?.items.map(tool => tool.key)).toEqual([
+      'qrcode',
+      'barcode',
+      'uuid',
+    ]);
     expect(menuKeys).not.toContain('password');
     expect(result.current.tools.map(tool => tool.key)).toContain('password');
   });

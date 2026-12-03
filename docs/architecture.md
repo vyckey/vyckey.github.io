@@ -43,7 +43,7 @@ The Vite config is in `vite.config.ts`. The dev server runs on port 3000, produc
 | `/` | `pages/Homepage.tsx` | Terminal-styled home page |
 | `/home` | `pages/Homepage.tsx` | Home page alias |
 | `/tools` | `pages/ToolsIndex.tsx` | Searchable index of all tools |
-| `/tools/timestamp` | `components/tools/Timestamp.tsx` | Timestamp/date conversion |
+| `/tools/timestamp` | `components/tools/Timestamp.tsx` | Timestamp/date conversion, auto unit detection, relative input, quick times, editable log |
 | `/tools/timer` | `components/tools/TimerPanel.tsx` | Countdown and elapsed-time tools |
 | `/tools/textdiff` | `components/tools/TextDiffTool.tsx` | Text comparison |
 | `/tools/markdown` | `components/tools/MarkdownTool.tsx` | Markdown preview and export |
@@ -51,6 +51,7 @@ The Vite config is in `vite.config.ts`. The dev server runs on port 3000, produc
 | `/tools/encryption` | `components/tools/Encryption.tsx` | MD5, Base64, RSA |
 | `/tools/json` | `components/tools/JsonTools.tsx` | JSON viewer and formatter |
 | `/tools/qrcode` | `components/tools/QRCodeGenerator.tsx` | QR code generator |
+| `/tools/barcode` | `components/tools/BarcodeGenerator.tsx` | Barcode generator (CODE128, EAN, UPC, ...) |
 | `/tools/ipaddress` | `components/tools/IPAddressView.tsx` | IP address lookup |
 | `/tools/cron` | `components/tools/CronTool.tsx` | Cron parser and predictor |
 | `/tools/regex` | `components/tools/RegexTool.tsx` | Regex tester |
@@ -59,12 +60,13 @@ The Vite config is in `vite.config.ts`. The dev server runs on port 3000, produc
 
 ## Layout and State
 
-`ToolsLayout` renders an antd `Layout` with a two-level horizontal menu and an `<Outlet />`. The first level is a tool category; its dropdown lists the tools registered under that category. The menu is generated from the tool registry in `src/config/tools.tsx`; tool leaf keys must match the final segment of each route path, and tools with `inMenu: false` are hidden from the menu. The registry also drives the `/tools` index cards and search. Tools manage their own local state with React hooks. The only global store is `src/store/themeStore.ts` (Zustand), which persists the light/dark preference and feeds antd's `ConfigProvider`.
+`ToolsLayout` renders an antd `Layout` with a two-level horizontal menu and an `<Outlet />`. Its header starts with a `HomeButton` that returns to `/`, followed by the "All tools" button that opens `/tools`. The first level is a tool category; its dropdown lists the tools registered under that category. The menu is generated from the tool registry in `src/config/tools.tsx`; tool leaf keys must match the final segment of each route path, and tools with `inMenu: false` are hidden from the menu. The registry also drives the `/tools` index cards and search. Tools manage their own local state with React hooks. The only global store is `src/store/themeStore.ts` (Zustand), which persists the light/dark preference and feeds antd's `ConfigProvider`.
 
 ## Shared Modules
 
 - `src/components/CopyButton.tsx` — copy button backed by `src/utils/clipboard.ts`.
 - `src/components/CopyableTextArea.tsx` — text area with a copy button.
+- `src/components/HomeButton.tsx` — back-to-home button; `floating` pins it to the top-left on header-less pages.
 - `src/components/LanguageSwitcher.tsx` — language toggle.
 - `src/components/ThemeSwitcher.tsx` — light/dark toggle.
 - `src/store/themeStore.ts` — Zustand store for the theme mode, persisted in localStorage.
@@ -80,6 +82,7 @@ The Vite config is in `vite.config.ts`. The dev server runs on port 3000, produc
 - `src/utils/passwordStrength.ts` — password strength score.
 - `src/utils/regex.ts` — regex matching and highlighting helpers.
 - `src/utils/rsa.ts` — PKCS#1 to PKCS#8 private key conversion.
+- `src/utils/timestampLog.ts` — timestamp/date conversion (auto units, ISO/relative parsing) and the persisted conversion log.
 
 ## Styling
 
@@ -103,5 +106,5 @@ Global styles live in `src/index.css` and `src/App.css`; the latter includes the
 
 - ESLint cannot currently run because `typescript-eslint` does not support TypeScript 7.
 - The production bundle is a single large chunk; route-level code splitting is a future improvement.
-- `/tools/password` is intentionally outside `ToolsLayout`; it is reachable from the `/tools` index.
+- `/tools/password` is intentionally outside `ToolsLayout`; it is reachable from the `/tools` index and offers a floating home button at the top-left.
 - The IP tool calls `http://ip-api.com`, which is mixed content on the HTTPS GitHub Pages site.

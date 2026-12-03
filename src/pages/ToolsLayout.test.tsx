@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 import i18n from '../i18n';
@@ -47,5 +48,23 @@ describe('ToolsLayout navigation', () => {
     expect(screen.getByText('网络工具').closest('li')).not.toHaveClass(
       'ant-menu-submenu-selected'
     );
+  });
+
+  it('returns to the homepage from the header', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/tools/timestamp']}>
+        <Routes>
+          <Route path="/" element={<div>home content</div>} />
+          <Route path="/tools" element={<ToolsLayout />}>
+            <Route path=":tool" element={<div>tool content</div>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await user.click(screen.getByRole('button', { name: '返回首页' }));
+
+    expect(screen.getByText('home content')).toBeInTheDocument();
   });
 });

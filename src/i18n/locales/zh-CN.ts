@@ -176,6 +176,10 @@ const tool = {
       label: '二维码生成',
       description: '生成带颜色和 Logo 的二维码，支持下载',
     },
+    barcode: {
+      label: '条形码生成',
+      description: '生成 CODE128、EAN、UPC 等格式的条形码并下载',
+    },
     password: {
       label: '密码生成',
       description: '生成高强度随机密码并评估密码强度',
@@ -586,6 +590,39 @@ const qrcode = {
   noCanvas: '未找到二维码画布',
   saveFailed: '保存二维码失败',
   noSvg: '未找到二维码 SVG',
+};
+
+const barcode = {
+  title: '条形码生成',
+  input: '条码内容',
+  inputPlaceholder: '输入要编码的文本或数字',
+  format: '条码格式',
+  width: '线条宽度',
+  height: '条码高度',
+  displayValue: '显示文本',
+  fontSize: '文字大小',
+  margin: '留白',
+  background: '背景颜色',
+  lineColor: '线条颜色',
+  preview: '条码预览',
+  empty: '输入内容后即可生成条形码',
+  invalidInput: '内容不符合 {{format}} 格式要求',
+  saveSvg: '下载 SVG',
+  savePng: '下载 PNG',
+  saveFailed: '保存条形码失败',
+  noSvg: '未找到条形码 SVG',
+  hints: {
+    CODE128: '支持任意 ASCII 字符',
+    CODE39: '支持数字、大写字母及 - . $ / + % 和空格',
+    CODE93: '支持数字、大写字母及 - . $ / + % 和空格',
+    EAN13: '需要 12 位数字（自动补校验位）或 13 位数字',
+    EAN8: '需要 7 位数字（自动补校验位）或 8 位数字',
+    UPC: '需要 11 位数字（自动补校验位）或 12 位数字',
+    ITF14: '需要 13 位数字（自动补校验位）或 14 位数字',
+    MSI: '仅支持数字',
+    pharmacode: '支持 3 到 131070 的整数',
+    codabar: '支持数字及 - $ : / . +，可用 A–D 作为起始/终止符',
+  },
 };
 
 const ip = {
@@ -1231,6 +1268,7 @@ const zhCN = {
     encryption,
     json,
     qrcode,
+    barcode,
     ip,
     cron,
     regex,

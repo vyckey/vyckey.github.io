@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import {
   AlignLeftOutlined,
+  BarcodeOutlined,
   BgColorsOutlined,
   BlockOutlined,
   BookOutlined,
@@ -51,6 +52,7 @@ export type ToolKey =
   | 'json'
   | 'ipaddress'
   | 'qrcode'
+  | 'barcode'
   | 'password'
   | 'uuid'
   | 'color'
@@ -221,6 +223,25 @@ export const tools: ToolMeta[] = [
     category: 'generator',
     icon: <QrcodeOutlined />,
     keywords: ['qrcode', 'qr', 'logo', 'download', '二维码', '扫码', '图片'],
+  },
+  {
+    key: 'barcode',
+    path: '/tools/barcode',
+    category: 'generator',
+    icon: <BarcodeOutlined />,
+    keywords: [
+      'barcode',
+      'bar code',
+      'code128',
+      'code39',
+      'ean',
+      'upc',
+      'itf',
+      'codabar',
+      '条形码',
+      '条码',
+      '扫码',
+    ],
   },
   {
     key: 'password',

@@ -12,6 +12,9 @@ const EncryptionTabs = lazy(() => import('../components/tools/Encryption'));
 const QRCodeGenerator = lazy(
   () => import('../components/tools/QRCodeGenerator')
 );
+const BarcodeGenerator = lazy(
+  () => import('../components/tools/BarcodeGenerator')
+);
 const TimestampPanel = lazy(() => import('../components/tools/Timestamp'));
 const TimerPanel = lazy(() => import('../components/tools/TimerPanel'));
 const JsonTools = lazy(() => import('../components/tools/JsonTools'));
@@ -108,6 +111,10 @@ const router = createBrowserRouter([
       {
         path: 'qrcode',
         element: page(QRCodeGenerator),
+      },
+      {
+        path: 'barcode',
+        element: page(BarcodeGenerator),
       },
       {
         path: 'ipaddress',

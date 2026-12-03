@@ -187,6 +187,11 @@ const tool = {
       label: 'QR Code',
       description: 'Generate colored QR codes with logos and download them',
     },
+    barcode: {
+      label: 'Barcode Generator',
+      description:
+        'Generate CODE128, EAN, UPC and other barcodes and download them',
+    },
     password: {
       label: 'Password Generator',
       description: 'Generate strong random passwords and score their strength',
@@ -606,6 +611,39 @@ const qrcode = {
   noCanvas: 'QR code canvas not found',
   saveFailed: 'Failed to save the QR code',
   noSvg: 'QR code SVG not found',
+};
+
+const barcode = {
+  title: 'Barcode Generator',
+  input: 'Barcode content',
+  inputPlaceholder: 'Enter the text or digits to encode',
+  format: 'Barcode format',
+  width: 'Bar width',
+  height: 'Barcode height',
+  displayValue: 'Show text',
+  fontSize: 'Font size',
+  margin: 'Margin',
+  background: 'Background color',
+  lineColor: 'Line color',
+  preview: 'Barcode preview',
+  empty: 'Enter content to generate a barcode',
+  invalidInput: 'The content is not valid for {{format}}',
+  saveSvg: 'Download SVG',
+  savePng: 'Download PNG',
+  saveFailed: 'Failed to save the barcode',
+  noSvg: 'Barcode SVG not found',
+  hints: {
+    CODE128: 'Supports any ASCII character',
+    CODE39: 'Supports digits, uppercase letters, - . $ / + %, and spaces',
+    CODE93: 'Supports digits, uppercase letters, - . $ / + %, and spaces',
+    EAN13: 'Needs 12 digits (check digit added) or 13 digits',
+    EAN8: 'Needs 7 digits (check digit added) or 8 digits',
+    UPC: 'Needs 11 digits (check digit added) or 12 digits',
+    ITF14: 'Needs 13 digits (check digit added) or 14 digits',
+    MSI: 'Digits only',
+    pharmacode: 'An integer from 3 to 131070',
+    codabar: 'Digits and - $ : / . +; A–D may be used as start/stop characters',
+  },
 };
 
 const ip = {
@@ -1272,6 +1310,7 @@ const enUS = {
     encryption,
     json,
     qrcode,
+    barcode,
     ip,
     cron,
     regex,

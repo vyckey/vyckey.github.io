@@ -51,6 +51,7 @@ The Vite config is in `vite.config.ts`. The dev server runs on port 3000, produc
 | `/tools/encryption` | `components/tools/Encryption.tsx` | MD5, Base64, RSA |
 | `/tools/json` | `components/tools/JsonTools.tsx` | JSON viewer and formatter |
 | `/tools/qrcode` | `components/tools/QRCodeGenerator.tsx` | QR code generator |
+| `/tools/barcode` | `components/tools/BarcodeGenerator.tsx` | Barcode generator (CODE128, EAN, UPC, ...) |
 | `/tools/ipaddress` | `components/tools/IPAddressView.tsx` | IP address lookup |
 | `/tools/cron` | `components/tools/CronTool.tsx` | Cron parser and predictor |
 | `/tools/regex` | `components/tools/RegexTool.tsx` | Regex tester |

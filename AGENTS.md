@@ -28,6 +28,7 @@ The build tooling was migrated from Create React App (`react-scripts`) to **Vite
 | Time | `moment` / `moment-timezone`, a little `dayjs` (antd DatePicker) |
 | Crypto | `crypto-js` (MD5/Base64/HMAC), `jsencrypt` (RSA) |
 | Text diff | `diff` + `diff2html` + `highlight.js` |
+| Barcode | `jsbarcode` (SVG preview and PNG/SVG export) |
 | JSON viewer | `react-json-view` |
 | Package manager | pnpm 11 (the repo only has `pnpm-lock.yaml`) |
 | Deployment | GitHub Pages (GitHub Actions → `gh-pages` branch); Docker + Nginx is also available |
@@ -94,6 +95,7 @@ All routes are defined in `src/router/Router.tsx` with `createBrowserRouter`.
 | `/tools/encryption` | `components/tools/Encryption.tsx` | MD5, SHA-256, Base64, RSA encryption/decryption |
 | `/tools/json` | `components/tools/JsonTools.tsx` | JSON parsing, formatting, sorting, themes, download |
 | `/tools/qrcode` | `components/tools/QRCodeGenerator.tsx` | QR code generation with canvas/SVG, colors, size, and logo |
+| `/tools/barcode` | `components/tools/BarcodeGenerator.tsx` | Barcode generation (CODE128, EAN, UPC, …) with live SVG preview and PNG/SVG download |
 | `/tools/ipaddress` | `components/tools/IPAddressView.tsx` | IPv4/IPv6 validation + `ip-api.com` lookup |
 | `/tools/cron` | `components/tools/CronTool.tsx` | Cron parsing and next-run prediction |
 | `/tools/regex` | `components/tools/RegexTool.tsx` | Regex matching, highlighting, replacement, flags, syntax reference |
@@ -265,6 +267,7 @@ vyckey.github.io/
 │   │       ├── Encryption.tsx
 │   │       ├── JsonTools.tsx
 │   │       ├── QRCodeGenerator.tsx
+│   │       ├── BarcodeGenerator.tsx # CODE128/EAN/UPC barcode preview + export
 │   │       ├── IPAddressView.tsx
 │   │       ├── CronTool.tsx
 │   │       ├── RegexTool.tsx

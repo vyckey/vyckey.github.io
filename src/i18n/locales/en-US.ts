@@ -22,6 +22,9 @@ const common = {
   outputPlaceholder: 'Result',
   seconds: 'seconds',
   milliseconds: 'milliseconds',
+  save: 'Save',
+  cancel: 'Cancel',
+  delete: 'Delete',
 };
 
 const language = {
@@ -37,6 +40,7 @@ const layout = {
   home: 'Home',
   backHome: 'Back to home',
   allTools: 'All tools',
+  menu: 'Menu',
 };
 
 const toolsIndex = {
@@ -59,6 +63,7 @@ const notFound = {
 const homepage = {
   menu: {
     home: 'Home',
+    navigation: 'Quick Nav',
     tools: 'Developer Tools',
   },
   hero: {
@@ -126,6 +131,96 @@ const homepage = {
   footer: {
     tagline: 'BUILDING THE FUTURE WITH CODE.',
   },
+};
+
+const navigation = {
+  searchPlaceholder: 'Search title, URL, description or group',
+  add: 'Add link',
+  addTitle: 'Add link',
+  editTitle: 'Edit link',
+  edit: 'Edit',
+  delete: 'Delete',
+  pin: 'Pin to pinned bar',
+  unpin: 'Unpin',
+  pinned: 'Pinned',
+  more: 'More actions',
+  empty: 'No links yet',
+  emptyHint: 'Add your first link or import a JSON file',
+  noResults: 'No links match “{{keyword}}”',
+  clearSearch: 'Clear search',
+  searchCount: '{{count}} matches',
+  ungrouped: 'Ungrouped',
+  all: 'All',
+  newGroup: 'New group',
+  createGroup: 'Create group',
+  groupNamePlaceholder: 'e.g. Development, Design, Learning',
+  groupNameRequired: 'Please enter a group name',
+  groupExists: 'This group already exists',
+  groupCreated: 'Group created',
+  deleteGroup: 'Delete group',
+  deleteGroupTitle: 'Delete group “{{name}}”?',
+  deleteGroupHint:
+    'Links in this group will move to Ungrouped; they will not be deleted.',
+  groupDeleted: 'Group deleted',
+  groupEmpty: 'No links in this group yet',
+  internalLink: 'Internal link',
+  dragHint:
+    'Drag cards to reorder them; on the All tab you can also move them to another group',
+  confirmDelete: 'Delete this link?',
+  deleteSuccess: 'Link deleted',
+  saveSuccess: 'Link saved',
+  exportSuccess: 'Exported {{count}} links',
+  exportEmpty: 'No links to export',
+  import: 'Import',
+  export: 'Export',
+  importTitle: 'Import links',
+  importDrop: 'Click or drag a JSON file here',
+  importHint:
+    'Supports JSON files exported by this tool; contents are validated first',
+  importConfirm: 'Import',
+  importTotal: 'File items',
+  importValid: 'Valid items',
+  importDuplicates: 'Duplicate items',
+  importInvalid: 'Invalid items',
+  merge: 'Merge with existing links',
+  replace: 'Replace existing links',
+  importSuccess: 'Imported {{count}} links',
+  importEmpty: 'No importable links in this file',
+  importTooLarge: 'File is too large; choose a JSON file under 2 MB',
+  importFailed: 'Failed to read the file; check its format',
+  importErrors: {
+    json: 'Invalid JSON; the file could not be parsed',
+    shape: 'Invalid structure; the items array is missing',
+    tooMany: 'More than {{max}} items are not supported',
+  },
+  fields: {
+    title: 'Title',
+    url: 'URL',
+    icon: 'Icon',
+    description: 'Description',
+    group: 'Group',
+    pinned: 'Pin to pinned bar',
+  },
+  titlePlaceholder: 'e.g. GitHub',
+  titleRequired: 'Please enter a title',
+  titleTooLong: 'Title cannot exceed {{max}} characters',
+  urlRequired: 'Please enter a URL',
+  invalidUrl: 'Enter a valid URL: http, https, mailto or an internal path',
+  descriptionPlaceholder: 'Optional; briefly describe what this link is for',
+  groupPlaceholder: 'e.g. Development, Design, Learning (optional)',
+  duplicateUrl: 'This URL already exists; it will still be saved as a new link',
+  iconTypes: {
+    letter: 'Letter',
+    emoji: 'Emoji',
+    icon: 'Built-in',
+    image: 'Image',
+  },
+  iconLetterHint: 'Use the first letter of the title',
+  iconEmojiPlaceholder: 'Enter an emoji',
+  iconImagePlaceholder: 'Paste an image URL, e.g. https://...',
+  iconImageHint: 'Supports http(s) images or data:image URLs',
+  moveUp: 'Move up',
+  moveDown: 'Move down',
 };
 
 const tool = {
@@ -1301,6 +1396,7 @@ const enUS = {
     toolsIndex,
     notFound,
     homepage,
+    navigation,
     tool,
     timestamp,
     timer,

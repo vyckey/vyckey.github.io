@@ -2,7 +2,7 @@
 
 ## Overview
 
-`vyckey.github.io` is a personal website and an online developer toolbox. It is a pure frontend single-page application (SPA) with no backend or database. The home page is a terminal-styled profile; the tools area provides timestamp, timer, text diff, Markdown preview, encoder/decoder, encryption, JSON, QR code, IP lookup, Cron, regex, and password tools. `/tools` is a searchable index of every tool.
+`vyckey.github.io` is a personal website and an online developer toolbox. It is a pure frontend single-page application (SPA) with no backend or database. The home page is a terminal-styled profile and also hosts a quick-navigation panel (`/?tab=nav`) for bookmarking links with groups, pins, search, drag sorting and JSON import/export. The tools area provides timestamp, timer, text diff, Markdown preview, encoder/decoder, encryption, JSON, QR code, IP lookup, Cron, regex, and password tools. `/tools` is a searchable index of every tool.
 
 ## Technology Stack
 
@@ -40,7 +40,7 @@ The Vite config is in `vite.config.ts`. The dev server runs on port 3000, produc
 
 | Path | Component | Purpose |
 | --- | --- | --- |
-| `/` | `pages/Homepage.tsx` | Terminal-styled home page |
+| `/` | `pages/Homepage.tsx` | Terminal-styled home page; `?tab=nav` shows the quick navigation panel |
 | `/home` | `pages/Homepage.tsx` | Home page alias |
 | `/tools` | `pages/ToolsIndex.tsx` | Searchable index of all tools |
 | `/tools/timestamp` | `components/tools/Timestamp.tsx` | Timestamp/date conversion, auto unit detection, relative input, quick times, editable log |
@@ -60,7 +60,9 @@ The Vite config is in `vite.config.ts`. The dev server runs on port 3000, produc
 
 ## Layout and State
 
-`ToolsLayout` renders an antd `Layout` with a two-level horizontal menu and an `<Outlet />`. Its header starts with a `HomeButton` that returns to `/`, followed by the "All tools" button that opens `/tools`. The first level is a tool category; its dropdown lists the tools registered under that category. The menu is generated from the tool registry in `src/config/tools.tsx`; tool leaf keys must match the final segment of each route path, and tools with `inMenu: false` are hidden from the menu. The registry also drives the `/tools` index cards and search. Tools manage their own local state with React hooks. The only global store is `src/store/themeStore.ts` (Zustand), which persists the light/dark preference and feeds antd's `ConfigProvider`.
+`ToolsLayout` renders an antd `Layout` with a two-level horizontal menu and an `<Outlet />`. Its header starts with a `HomeButton` that returns to `/`, followed by the "All tools" button that opens `/tools`. The first level is a tool category; its dropdown lists the tools registered under that category. The menu is generated from the tool registry in `src/config/tools.tsx`; tool leaf keys must match the final segment of each route path, and tools with `inMenu: false` are hidden from the menu. The registry also drives the `/tools` index cards and search. Tools manage their own local state with React hooks. The global Zustand stores are `src/store/themeStore.ts` (persisted light/dark preference, feeding antd's `ConfigProvider`) and `src/store/navStore.ts` (persisted quick-nav links under `localStorage['vyckey.nav']`).
+
+The homepage header menu has 首页, 快捷导航 and 开发者工具 entries. The active tab is derived from `?tab=nav`, and `QuickNav` is mounted only for the navigation tab. On screens narrower than 640px the horizontal menu is replaced by a ☰ dropdown with the same entries. A fresh install starts with a curated set of development links (GitHub, MDN, Stack Overflow, npm, internal tools, ...) grouped into tabs; persisted state always wins, so the starter list can be edited or deleted for good. The panel shows an "All" tab, a "Pinned" tab when any link is pinned, and one tab per group (empty groups included). Search ignores tabs and shows a flat cross-group result grid; drag sorting is disabled on the pinned tab.
 
 ## Shared Modules
 
@@ -70,7 +72,11 @@ The Vite config is in `vite.config.ts`. The dev server runs on port 3000, produc
 - `src/components/LanguageSwitcher.tsx` — language toggle.
 - `src/components/ThemeSwitcher.tsx` — light/dark toggle.
 - `src/store/themeStore.ts` — Zustand store for the theme mode, persisted in localStorage.
+- `src/store/navStore.ts` — Zustand store for quick-nav links and groups (`vyckey.nav`), seeded with starter links and groups on a fresh install.
 - `src/config/tools.tsx` — tool registry for the menu and the `/tools` index.
+- `src/config/navIcons.tsx` — built-in quick-nav icon registry.
+- `src/components/navigation/` — quick-nav panel (group/pinned tabs), cards, icon picker and add/edit/group/import modals.
+- `src/utils/nav.ts` — quick-nav URL validation, search, group registry/grouping, reordering and JSON import/export.
 - `src/util/password.tsx` — password hashing/generation logic.
 - `src/utils/clipboard.ts` — Clipboard API with a legacy fallback.
 - `src/utils/cronParser.ts` — Cron expression parser and validator.
@@ -100,7 +106,7 @@ Global styles live in `src/index.css` and `src/App.css`; the latter includes the
 
 - `pnpm test` runs `vitest run`; `pnpm test:watch` starts watch mode.
 - `src/setupTests.js` loads jest-dom matchers and provides `ResizeObserver` / `matchMedia` polyfills required by antd in jsdom.
-- `src/App.test.tsx` verifies that the home page renders.
+- `src/App.test.tsx` verifies that the home page renders; `src/pages/Homepage.test.tsx` covers switching to the quick-nav tab; `src/utils/nav.test.ts`, `src/store/navStore.test.ts` and `src/components/navigation/QuickNav.test.tsx` cover quick-nav logic and UI.
 
 ## Known Limitations
 

@@ -8,7 +8,7 @@ This file describes the project architecture, directory layout, development conv
 
 `vyckey.github.io` is a personal website plus an online developer toolbox: a pure frontend single-page application (SPA) with no backend and no database.
 
-- Home `/`: a terminal-styled personal introduction page.
+- Home `/`: a terminal-styled personal introduction page. The header menu also has a **快捷导航 / Quick Nav** tab (`/?tab=nav`) that hosts a local bookmark panel with groups, pins, search, drag sorting, and JSON import/export.
 - Tools `/tools/*`: timestamp, timer, text diff, Markdown preview, encoder/decoder, encryption/decryption, JSON, QR code, IP lookup, Cron, regex, password generator, and more. `/tools` itself is a searchable index of every tool.
 - All computation happens locally in the browser; the only external request is the IP lookup (`ip-api.com`).
 - UI copy is primarily in Chinese.
@@ -24,7 +24,7 @@ The build tooling was migrated from Create React App (`react-scripts`) to **Vite
 | Routing | React Router 7 (`createBrowserRouter`) |
 | Build | Vite 8 + `@vitejs/plugin-react` |
 | Testing | Vitest 5 + jsdom + Testing Library |
-| State | `zustand` 5 (theme preference only; tools keep local state) |
+| State | `zustand` 5 (theme preference and quick-nav links; tools keep local state) |
 | Time | `moment` / `moment-timezone`, a little `dayjs` (antd DatePicker) |
 | Crypto | `crypto-js` (MD5/Base64/HMAC), `jsencrypt` (RSA) |
 | Text diff | `diff` + `diff2html` + `highlight.js` |
@@ -84,7 +84,7 @@ All routes are defined in `src/router/Router.tsx` with `createBrowserRouter`.
 
 | Path | Component | Description |
 | --- | --- | --- |
-| `/` | `pages/Homepage.tsx` | Terminal-styled home page |
+| `/` | `pages/Homepage.tsx` | Terminal-styled home page; `?tab=nav` switches to the quick navigation panel |
 | `/home` | `pages/Homepage.tsx` | Alias of the home page |
 | `/tools` | `pages/ToolsIndex.tsx` | Searchable index of all tools, rendered inside the tools layout |
 | `/tools/timestamp` | `components/tools/Timestamp.tsx` | Timestamp/date conversion, auto unit detection, relative input, quick times, editable log |
@@ -103,6 +103,12 @@ All routes are defined in `src/router/Router.tsx` with `createBrowserRouter`.
 | `*` | `pages/NotFound.tsx` | 404 fallback with links to the home page and `/tools` |
 
 ### 3.3 Layout and Navigation
+
+`src/pages/Homepage.tsx`:
+
+- Renders the terminal-styled profile by default. Its header menu has three entries: 首页 (`/`), 快捷导航 (`/?tab=nav`) and 开发者工具 (`/tools`). The active entry comes from `useSearchParams()`; only `tab=nav` changes the content.
+- Quick navigation content lives in `src/components/navigation/QuickNav.tsx` and is mounted only when `?tab=nav` is active, so its keyboard shortcuts and drag state never affect the profile tab.
+- `.profile-menu` is hidden below 640px; a `Dropdown` trigger with `layout.menu` (the ☰ button) exposes the same entries on mobile.
 
 `src/pages/ToolsLayout.tsx`:
 
@@ -135,6 +141,16 @@ Each tool is a standalone function component under `src/components/tools/`:
 | `src/components/LanguageSwitcher.tsx` | antd `Select` language toggle bound to `i18n.changeLanguage`; `floating` pins it to the top-right on header-less pages |
 | `src/components/ThemeSwitcher.tsx` | Light/dark toggle backed by `useThemeStore`; `floating` pins it to the top-right on header-less pages |
 | `src/store/themeStore.ts` | Zustand store for the theme mode, persisted in `localStorage['vyckey.theme']` |
+| `src/store/navStore.ts` | Zustand store for quick-nav links and groups, persisted in `localStorage['vyckey.nav']`; add/update/remove, pin, reorder, add/remove group, import and clear. Starts with curated development links and groups on a fresh install; persisted state always wins, so deletions stick |
+| `src/components/navigation/QuickNav.tsx` | Quick-nav panel: toolbar, group/pinned tabs, compact card grid, drag sorting and modals |
+| `src/components/navigation/NavCard.tsx` | Compact link card (icon, title, hostname) with per-card menu (edit/pin/move/delete) and HTML5 drag handlers |
+| `src/components/navigation/NavEditorModal.tsx` | Add/edit form (title, URL, icon, description, group, pinned) with URL validation |
+| `src/components/navigation/NavGroupModal.tsx` | Create-group dialog with duplicate and empty-name validation |
+| `src/components/navigation/NavIconPicker.tsx` | Icon type switch (letter / emoji / built-in / image) and preview |
+| `src/components/navigation/NavImportModal.tsx` | JSON import preview (total/valid/duplicate/invalid) with merge or replace |
+| `src/components/navigation/NavIcon.tsx` | Renders a link icon with letter-color hashing and image fallback |
+| `src/config/navIcons.tsx` | Curated `NAV_ICON_KEYS` → antd icon registry for built-in icons |
+| `src/utils/nav.ts` | Pure quick-nav logic: URL allowlist/normalization, search, group registry/grouping, reordering, sanitize, import/export |
 | `src/config/tools.tsx` | Tool registry: `key`, `path`, `category`, icon and search keywords; labels/descriptions come from `useTools()` |
 | `src/i18n/index.ts` | `react-i18next` initialization, language resolution/persistence, typed translation keys |
 | `src/i18n/translateError.ts` | Translates an `I18nError` thrown by a pure utility |
@@ -173,7 +189,7 @@ Each tool is a standalone function component under `src/components/tools/`:
 1. The browser requests any path; GitHub Pages restores it as an SPA route via `public/404.html` and the redirect script in the root `index.html`.
 2. `RouterProvider` matches the route, and `ToolsLayout` renders the menu plus `<Outlet />`.
 3. Tool components own their state and call browser APIs or third-party libraries directly; results are displayed with antd components.
-4. There are no network requests other than the IP lookup. Tool state resets on refresh, except for two localStorage-backed preferences: the theme mode (`vyckey.theme`) and the timestamp conversion log (`vyckey.timestamp.log`, capped at 50 entries).
+4. There are no network requests other than the IP lookup. Tool state resets on refresh, except for three localStorage-backed preferences: the theme mode (`vyckey.theme`), the timestamp conversion log (`vyckey.timestamp.log`, capped at 50 entries), and quick-nav links (`vyckey.nav`). Quick-nav starts with curated development links on a fresh install; once state is persisted, deleting all links is permanent. Icon images are loaded by the browser from the URL the user supplies; no favicon service is called.
 
 ### 3.7 Styling
 
@@ -236,7 +252,8 @@ vyckey.github.io/
 │   ├── setupTests.js               # jest-dom matchers + jsdom polyfills
 │   ├── logo.svg
 │   ├── config/
-│   │   └── tools.tsx               # Tool registry (menu, index, categories)
+│   │   ├── tools.tsx               # Tool registry (menu, index, categories)
+│   │   └── navIcons.tsx            # Built-in quick-nav icon registry
 │   ├── i18n/
 │   │   ├── index.ts                # react-i18next init, language persistence
 │   │   ├── translateError.ts       # Translates I18nError from pure utilities
@@ -246,7 +263,8 @@ vyckey.github.io/
 │   ├── router/
 │   │   └── Router.tsx              # All route definitions
 │   ├── pages/
-│   │   ├── Homepage.tsx            # Terminal-styled home page
+│   │   ├── Homepage.tsx            # Terminal-styled home page + quick-nav tab
+│   │   ├── Homepage.test.tsx       # Homepage tab switching tests
 │   │   ├── ToolsIndex.tsx          # Searchable tools index (/tools)
 │   │   ├── ToolsLayout.tsx         # Tools layout + top menu
 │   │   └── NotFound.tsx            # 404 fallback
@@ -256,6 +274,15 @@ vyckey.github.io/
 │   │   ├── HomeButton.tsx          # Back-to-home button (inline or floating)
 │   │   ├── LanguageSwitcher.tsx    # 中文 / English toggle
 │   │   ├── ThemeSwitcher.tsx       # Light / dark toggle
+│   │   ├── navigation/             # Homepage quick-nav panel
+│   │   │   ├── QuickNav.tsx        # Panel container (search, toolbar, groups)
+│   │   │   ├── NavCard.tsx         # Link card + drag handlers
+│   │   │   ├── NavLink.tsx         # Internal router link / external anchor
+│   │   │   ├── NavIcon.tsx         # Letter/emoji/built-in/image icon
+│   │   │   ├── NavIconPicker.tsx   # Icon editor
+│   │   │   ├── NavEditorModal.tsx  # Add/edit form
+│   │   │   ├── NavImportModal.tsx  # JSON import preview
+│   │   │   └── QuickNav.test.tsx
 │   │   └── tools/                  # Tool components (one per route)
 │   │       ├── Timestamp.tsx
 │   │       ├── TimerPanel.tsx
@@ -275,7 +302,8 @@ vyckey.github.io/
 │   ├── util/
 │   │   └── password.tsx            # Password hashing/generation
 │   ├── store/
-│   │   └── themeStore.ts           # Zustand theme store (light/dark)
+│   │   ├── themeStore.ts           # Zustand theme store (light/dark)
+│   │   └── navStore.ts             # Zustand quick-nav store (vyckey.nav)
 │   └── utils/
 │       ├── clipboard.ts            # Clipboard API + fallback
 │       ├── cronParser.ts           # Cron parsing and validation
@@ -284,6 +312,7 @@ vyckey.github.io/
 │       ├── hash.ts                 # MD5/SHA hashing
 │       ├── ip.ts                   # IPv4/IPv6 validation
 │       ├── jwt.ts                  # JWT decode + HS256 verification
+│       ├── nav.ts                  # Quick-nav types, validation, grouping, import/export
 │       ├── passwordStrength.ts     # Password strength score
 │       ├── regex.ts                # Regex matching/highlighting
 │       ├── rsa.ts                  # PKCS#1 to PKCS#8 conversion

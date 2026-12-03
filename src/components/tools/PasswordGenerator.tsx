@@ -14,6 +14,7 @@ import Title from 'antd/es/typography/Title';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from '../LanguageSwitcher';
 import ThemeSwitcher from '../ThemeSwitcher';
+import HomeButton from '../HomeButton';
 import { hashPassword, generatePassword } from '../../util/password';
 import { calculatePasswordStrength } from '../../utils/passwordStrength';
 import { copyText } from '../../utils/clipboard';
@@ -65,6 +66,7 @@ export default function PasswordGenerator() {
 
   return (
     <div className="form-container">
+      <HomeButton floating />
       <ThemeSwitcher floating />
       <LanguageSwitcher floating />
       <Title level={3} style={{ textAlign: 'center' }}>

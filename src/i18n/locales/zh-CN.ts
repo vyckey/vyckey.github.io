@@ -32,6 +32,8 @@ const theme = {
 };
 
 const layout = {
+  home: '首页',
+  backHome: '返回首页',
   allTools: '全部工具',
 };
 
@@ -236,15 +238,63 @@ const timestamp = {
   switchTo: '↺切换{{unit}}',
   invalidTimestamp: '无效的时间戳',
   invalidDate: '无效的日期时间，请使用 YYYY-MM-DD HH:mm:ss 格式',
+  invalidTimezone: '无效的时区：{{timezone}}',
   timestampToDate: '时间戳转日期时间',
   dateToTimestamp: '日期时间转时间戳',
   units: {
+    auto: '自动识别',
     millis: '毫秒(ms)',
     seconds: '秒(s)',
+    micros: '微秒(μs)',
+    nanos: '纳秒(ns)',
+  },
+  autoDetected: '自动识别为{{unit}}',
+  autoUnknown: '无法识别单位，请输入纯数字时间戳',
+  dateInputHint:
+    '支持 YYYY-MM-DD HH:mm:ss、ISO 8601 等常见格式，以及「3天前」「2小时后」等相对时间',
+  recordNow: '记录当前时间',
+  recorded: '已写入转换日志',
+  quick: {
+    label: '快捷时间',
+    now: '现在',
+    today: '今天 0 点',
+    hourAgo: '1 小时前',
+    hourLater: '1 小时后',
+    dayAgo: '1 天前',
+    dayLater: '1 天后',
+    weekAgo: '1 周前',
+    weekLater: '1 周后',
   },
   timestampRequired: '请输入时间戳',
   dateRequired: '请输入YYYY-MM-DD HH:mm:ss格式日期',
   convert: '转换',
+  log: {
+    title: '转换记录',
+    empty: '还没有转换记录，转换一次就会自动记录在这里',
+    type: {
+      timestampToDate: '时间戳 → 日期',
+      dateToTimestamp: '日期 → 时间戳',
+    },
+    conversionType: '类型',
+    input: '输入',
+    unit: '单位',
+    timezone: '时区',
+    output: '结果',
+    createdAt: '记录时间',
+    actions: '操作',
+    edit: '编辑',
+    save: '保存',
+    cancel: '取消',
+    replay: '重放',
+    replaySuccess: '已重新转换并回填到上方表单',
+    updateSuccess: '记录已更新',
+    delete: '删除',
+    deleteConfirm: '确定删除这条记录吗？',
+    deleted: '记录已删除',
+    clearConfirm: '确定清空全部转换记录吗？',
+    cleared: '转换记录已清空',
+    persistHint: '转换记录只保存在当前浏览器中，最多保留 50 条',
+  },
 };
 
 const timer = {
